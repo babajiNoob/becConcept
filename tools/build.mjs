@@ -212,10 +212,19 @@ chapters.forEach((ch, idx) => {
     <p class="ch-meta"><span>${minutes} min read</span>${sections.filter(s => s.num).length ? `<span>${sections.filter(s => s.num).length} sections</span>` : ''}</p>
   </header>
   ${$.html($body)}
-  <nav class="ch-nav" aria-label="Chapter navigation">
-    ${prev ? `<a class="ch-nav-prev" href="#__PREV_${idx}__"><small>Previous</small><span>__PREVT_${idx}__</span></a>` : '<span></span>'}
-    ${next ? `<a class="ch-nav-next" href="#__NEXT_${idx}__"><small>Next</small><span>__NEXTT_${idx}__</span></a>` : `<a class="ch-nav-next" href="#top"><small>The end</small><span>Back to the cover</span></a>`}
-  </nav>
+  <section class="ch-end" aria-label="End of ${escAttr(meta.kicker || meta.title)}">
+    <p class="ch-end-mark">End of ${esc(meta.kicker || meta.title)}</p>
+    <div class="ch-notes" data-ch="${meta.id}">
+      <label class="ch-notes-label" for="note-${meta.id}">My notes on ${esc(meta.kicker || meta.title)}</label>
+      <textarea class="ch-notes-text" id="note-${meta.id}" data-ch="${meta.id}" rows="4" placeholder="Write your own notes here. They are saved on this device as you type."></textarea>
+      <p class="ch-notes-status" aria-live="polite"></p>
+    </div>
+    <nav class="ch-nav" aria-label="Chapter navigation">
+      ${next ? `<a class="ch-nav-next" href="#__NEXT_${idx}__"><small>Next</small><span>__NEXTT_${idx}__</span></a>` : `<a class="ch-nav-next" href="#contents"><small>You have reached the end</small><span>Back to the contents</span></a>`}
+      ${prev ? `<a class="ch-nav-prev" href="#__PREV_${idx}__"><small>Previous</small><span>__PREVT_${idx}__</span></a>` : `<a class="ch-nav-prev" href="#contents"><small>Previous</small><span>Contents</span></a>`}
+      <a class="ch-nav-toc" href="#contents"><small>All chapters</small><span>Contents</span></a>
+    </nav>
+  </section>
 </article>`);
 });
 let chaptersHtml = out.join('\n');
@@ -234,12 +243,15 @@ const tocHtml = toc.map(m => `<li class="toc-ch" data-ch="${m.id}">
   ${m.sections.length ? `<ol class="toc-sub" id="toc-sub-${m.id}" hidden>${m.sections.map(s => `<li><a href="#${s.id}" data-sec="${s.id}">${s.num ? `<span class="sec-num">${s.num}</span> ` : ''}${esc(s.label)}</a></li>`).join('')}</ol>` : ''}
 </li>`).join('\n');
 
-const cardsHtml = toc.map(m => `<li><a class="card" href="#${m.id}" data-ch="${m.id}">
-  <span class="card-kicker">${esc(m.kicker || 'Before you start')}</span>
-  <span class="card-title">${esc(m.title)}</span>
-  ${m.subtitle ? `<span class="card-sub">${esc(m.subtitle)}</span>` : ''}
-  <span class="card-foot"><span>${m.minutes} min</span><span class="card-bar" aria-hidden="true"><i></i></span><span class="card-done" aria-hidden="true">✓ Read</span></span>
-</a></li>`).join('\n');
+const cardsHtml = toc.map(m => `<li class="cc">
+  <a class="card" href="#${m.id}" data-ch="${m.id}">
+    <span class="card-kicker">${esc(m.kicker || 'Before you start')}</span>
+    <span class="card-title">${esc(m.title)}</span>
+    ${m.subtitle ? `<span class="card-sub">${esc(m.subtitle)}</span>` : ''}
+    <span class="card-foot"><span>${m.minutes} min</span><span class="card-bar" aria-hidden="true"><i></i></span><span class="card-done" aria-hidden="true">✓ Read</span></span>
+  </a>
+  ${m.sections.filter(x => x.num || x.label !== 'Sources').length ? `<details class="cc-secs"><summary>Sections</summary><ol>${m.sections.filter(x => x.label !== 'Sources').map(x => `<li><a href="#${x.id}">${x.num ? `<span class="sec-num">${x.num}</span> ` : ''}${esc(x.label)}</a></li>`).join('')}</ol></details>` : ''}
+</li>`).join('\n');
 
 const totalMin = toc.reduce((a, m) => a + m.minutes, 0);
 const [mainTitle, subTitle] = (() => { const i = title.indexOf(': '); return i > 0 ? [title.slice(0, i), title.slice(i + 2)] : [title, '']; })();
@@ -268,6 +280,7 @@ const html = tpl
   .replaceAll('{{N_CH}}', String(toc.filter(m => m.num).length))
   .replace('{{TOC}}', tocHtml)
   .replace('{{CARDS}}', cardsHtml)
+  .replaceAll('{{FIRST}}', toc[0].id)
   .replace('{{CHAPTERS}}', chaptersHtml)
   .replaceAll('{{BUILD}}', Date.now().toString(36));
 writeFileSync(join(SITE, 'index.html'), html);
@@ -312,7 +325,7 @@ function listFiles(dir, base = '') {
 }
 const BUILD = html.match(/v=([a-z0-9]+)/)[1];
 const precache = ['./', ...listFiles(SITE).filter(f => !/^(sw\.js|\.nojekyll|404\.html)$/.test(f)).map(f => f.split('\\').join('/'))
-  .map(f => (f === 'assets/app.css' || f === 'assets/app.js' || f === 'assets/calc.js') ? `${f}?v=${BUILD}` : f)];
+  .map(f => (f === 'assets/app.css' || f === 'assets/app.js' || f === 'assets/calc.js' || f === 'assets/calc-ui.js') ? `${f}?v=${BUILD}` : f)];
 writeFileSync(join(SITE, 'sw.js'), `// Offline support: pre-cache the whole book, serve cache-first, refresh in the background.
 const CACHE = 'becbook-${BUILD}';
 const FILES = ${JSON.stringify(precache, null, 1)};

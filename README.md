@@ -5,8 +5,10 @@ It is designed for phones first: one vertically scrolling book, every chapter an
 
 ## Features
 
-- **Book layout, vertical scrolling** — cover, preface, 8 chapters, epilogue and two appendices on one page.
-- **Clickable contents** — ☰ opens a drawer with every chapter; expand a chapter to jump to any numbered section. The current chapter and section are highlighted.
+- **Book layout, one page per chapter** — the app opens on a title page (*Start reading*), then a contents page (*Next*), then the preface. Each chapter scrolls vertically and stops at its end, where *Next* opens the following chapter. The phone's Back button returns to the previous page and your place on it.
+- **Clickable contents** — the contents page lists every chapter (tap to open, or expand *Sections*); ☰ opens a drawer with every chapter and numbered section. The current chapter and section are highlighted.
+- **Highlighting** — select text, then pick one of four colours in the bar at the bottom of the screen. Tap a highlight to recolour or remove it.
+- **Notes** — add a note to any highlight, and write free-form notes in the box at the end of each chapter. The notes button (top bar, with a count) lists all highlights and notes by chapter, filters them, jumps back to each one, and copies or downloads them as Markdown. Everything is saved in your browser on this device only.
 - **Linked cross-references** — "Section 2.4", "Chapter 3" and the *Section* column of Appendix A are links. After following one, a *Back to where you were* button returns you.
 - **Reading progress & resume** — a progress bar per chapter (in the contents and on the cover) and "Continue where you left off", stored only on your device.
 - **Search** — full-text search across the book with highlighted snippets; tapping a result jumps to the exact phrase. Press `/` on a keyboard.

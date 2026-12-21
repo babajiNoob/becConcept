@@ -29,6 +29,7 @@
       if (s.size) d.style.setProperty('--fs', s.size + 'px');
       if (s.face) d.setAttribute('data-face', s.face);
       if (s.lh) d.setAttribute('data-lh', s.lh);
+      if (location.hash.length > 1) d.classList.add('has-hash');
     } catch (e) {}
   })();
 </script>
@@ -44,6 +45,10 @@
   <button class="icon-btn" id="btn-search" type="button" aria-label="Search the book" aria-controls="search" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
   </button>
+  <button class="icon-btn" id="btn-notes" type="button" aria-label="My highlights and notes" aria-controls="notes" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>
+    <span class="badge" id="notes-badge" hidden></span>
+  </button>
   <button class="icon-btn" id="btn-settings" type="button" aria-label="Reading settings" aria-controls="settings" aria-expanded="false">
     <svg viewBox="0 0 24 24" aria-hidden="true" class="aa"><text x="2" y="18" font-size="15" font-family="Georgia,serif">A</text><text x="12.5" y="18" font-size="10.5" font-family="Georgia,serif">a</text></svg>
   </button>
@@ -58,7 +63,8 @@
     <button class="icon-btn" type="button" data-close aria-label="Close contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="drawer-scroll">
-    <a class="toc-cover" href="#top">Cover &amp; chapter overview</a>
+    <a class="toc-cover" href="#top">Cover</a>
+    <a class="toc-cover" href="#contents">Contents &amp; chapter overview</a>
     <ol class="toc-list" id="toc-list">
 {{TOC}}
     </ol>
@@ -119,6 +125,52 @@
   <ol class="search-results" id="search-results"></ol>
 </section>
 
+<section class="panel" id="notes" role="dialog" aria-modal="true" aria-labelledby="notes-h" hidden>
+  <div class="panel-head">
+    <h2 id="notes-h">My highlights &amp; notes</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Close notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="panel-tools">
+    <div class="seg seg-sm" role="radiogroup" aria-label="Show">
+      <button type="button" role="radio" data-nfilter="all" aria-checked="true">All</button>
+      <button type="button" role="radio" data-nfilter="notes">With notes</button>
+      <button type="button" role="radio" data-nfilter="here">This chapter</button>
+    </div>
+    <div class="panel-actions">
+      <button type="button" class="chip" id="notes-copy">Copy all</button>
+      <button type="button" class="chip" id="notes-download">Download .md</button>
+    </div>
+  </div>
+  <div class="panel-scroll" id="notes-list"></div>
+</section>
+
+<div class="hlbar" id="hlbar" role="toolbar" aria-label="Highlight selected text" hidden>
+  <div class="hl-colors">
+    <button type="button" class="hl-dot c-yellow" data-color="yellow" aria-label="Highlight yellow"></button>
+    <button type="button" class="hl-dot c-green" data-color="green" aria-label="Highlight green"></button>
+    <button type="button" class="hl-dot c-blue" data-color="blue" aria-label="Highlight blue"></button>
+    <button type="button" class="hl-dot c-pink" data-color="pink" aria-label="Highlight pink"></button>
+  </div>
+  <button type="button" class="hl-act" id="hl-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Note</span></button>
+  <button type="button" class="hl-act" id="hl-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg><span>Copy</span></button>
+  <button type="button" class="hl-act danger" id="hl-delete" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Remove</span></button>
+</div>
+
+<section class="sheet" id="noteedit" role="dialog" aria-modal="true" aria-labelledby="noteedit-h" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="noteedit-h">Note</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Close note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <blockquote class="ne-quote" id="ne-quote"></blockquote>
+  <label class="sr-only" for="ne-text">Your note</label>
+  <textarea id="ne-text" rows="5" placeholder="Write your note…"></textarea>
+  <div class="ne-actions">
+    <button type="button" class="btn" id="ne-delete">Remove</button>
+    <button type="button" class="btn primary" id="ne-save">Save note</button>
+  </div>
+</section>
+
 <dialog class="lightbox" id="lightbox" aria-label="Figure">
   <div class="lb-bar">
     <span id="lb-cap"></span>
@@ -140,43 +192,57 @@
 </button>
 
 <main id="book" tabindex="-1">
-  <section class="cover" id="top" aria-labelledby="cover-h">
-    <div class="cover-art" aria-hidden="true">
-      <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <radialGradient id="g-th" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
-        </defs>
-        <path class="ca-thermal" d="M20 200 C 110 200, 140 120, 200 120 C 260 120, 290 200, 380 200 Z"/>
-        <path class="ca-peak" d="M20 200 C 110 200, 150 160, 176 150 C 186 146, 190 40, 200 36 C 210 40, 214 146, 224 150 C 250 160, 290 200, 380 200"/>
-        <line x1="20" y1="200" x2="380" y2="200" class="ca-axis"/>
-      </svg>
+  <section class="view cover" id="top" aria-labelledby="cover-h">
+    <div class="cover-inner">
+      <div class="cover-art" aria-hidden="true">
+        <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <radialGradient id="g-th" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+          </defs>
+          <path class="ca-thermal" d="M20 200 C 110 200, 140 120, 200 120 C 260 120, 290 200, 380 200 Z"/>
+          <path class="ca-peak" d="M20 200 C 110 200, 150 160, 176 150 C 186 146, 190 40, 200 36 C 210 40, 214 146, 224 150 C 250 160, 290 200, 380 200"/>
+          <line x1="20" y1="200" x2="380" y2="200" class="ca-axis"/>
+        </svg>
+      </div>
+      <p class="cover-kicker">A narrative guide</p>
+      <h1 id="cover-h">{{MAIN_TITLE}}</h1>
+      <p class="cover-sub">{{SUB_TITLE}}</p>
+      <p class="cover-by">{{AUTHOR}} · {{DATE}}</p>
+      <p class="cover-stats">{{N_CH}} chapters · about {{TOTAL_MIN}} minutes of reading · works offline</p>
+      <div class="cover-cta">
+        <a class="btn primary" href="#contents" id="cta-start">Start reading</a>
+        <a class="btn" href="#" id="cta-resume" hidden>Continue</a>
+      </div>
     </div>
-    <p class="cover-kicker">A narrative guide</p>
-    <h1 id="cover-h">{{MAIN_TITLE}}</h1>
-    <p class="cover-sub">{{SUB_TITLE}}</p>
-    <p class="cover-by">{{AUTHOR}} · {{DATE}}</p>
-    <p class="cover-stats">{{N_CH}} chapters · about {{TOTAL_MIN}} minutes of reading · works offline</p>
-    <div class="cover-cta">
-      <a class="btn primary" href="#preface" id="cta-start">Start reading</a>
-      <a class="btn" href="#" id="cta-resume" hidden>Continue</a>
-    </div>
-    <h2 class="cards-h">Chapters</h2>
+  </section>
+
+  <section class="view contents" id="contents" aria-labelledby="contents-h">
+    <header class="ct-head">
+      <p class="ch-kicker">Contents</p>
+      <h2 id="contents-h">What is in this book</h2>
+      <p class="ct-intro">Read in order with <strong>Next</strong>, or tap any chapter. Each chapter is one page: scroll down to read it, and move on with the button at its end.</p>
+    </header>
     <ol class="cards">
 {{CARDS}}
     </ol>
-    <p class="cover-tip">Tip: tap <strong>☰</strong> any time for the contents, or <strong>Aa</strong> for text size and night mode. Blue section and chapter numbers in the text are links.</p>
+    <div class="ct-tips">
+      <p><strong>Highlight:</strong> select text in a chapter, then pick a colour or add a note in the bar at the bottom of the screen. Tap a highlight to change it.</p>
+      <p><strong>Notes:</strong> every chapter ends with a notes box; all highlights and notes are collected under the notes button at the top. They are saved on this device only.</p>
+      <p><strong>Also:</strong> ☰ jumps to any section, the magnifier searches the book, and <strong>Aa</strong> changes text size and night mode.</p>
+    </div>
+    <nav class="ch-nav ct-nav" aria-label="Start">
+      <a class="ch-nav-next" href="#{{FIRST}}"><small>Next</small><span>Preface</span></a>
+      <a class="ch-nav-prev" href="#top"><small>Back</small><span>Cover</span></a>
+    </nav>
   </section>
 
 {{CHAPTERS}}
 
-  <footer class="colophon">
-    <p>{{TITLE}}</p>
-    <p>{{AUTHOR}} · {{DATE}}. SI units throughout; magnetic fields reported in gauss.</p>
-    <p><a href="#top">Back to the cover</a></p>
-  </footer>
 </main>
 
+<noscript><style>.view, article.chapter { display: block !important; } .ch-notes, .ch-nav { display: none; }</style></noscript>
 <script src="assets/calc.js?v={{BUILD}}"></script>
+<script src="assets/calc-ui.js?v={{BUILD}}"></script>
 <script src="assets/app.js?v={{BUILD}}"></script>
 </body>
 </html>
