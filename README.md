@@ -1,4 +1,4 @@
-# Bose–Einstein condensation in dilute gases — a narrative guide anchored to ⁸⁷Rb
+# Bose–Einstein condensation in ⁸⁷Rb: from statistics to superfluidity
 
 An interactive, book-style reading app built from the manuscript in `src/book.docx`.
 It is designed for phones first: one vertically scrolling book, every chapter and section one tap away.

@@ -1,7 +1,7 @@
 {
   "name": "bec-rb87-book",
   "version": "1.0.0",
-  "description": "Interactive mobile reading app: Bose–Einstein condensation in dilute gases, a narrative guide anchored to 87Rb",
+  "description": "Interactive mobile reading app: Bose–Einstein condensation in 87Rb, from statistics to superfluidity",
   "scripts": {
     "build": "node tools/build.mjs",
     "icons": "node tools/icons.mjs",
