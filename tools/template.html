@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="A narrative guide to Bose–Einstein condensation in dilute gases, anchored to rubidium-87: Bose statistics, trapped gases, interactions, the Gross–Pitaevskii equation, collective modes, vortices, superfluidity and the lab.">
+<meta name="theme-color" content="#fbfaf7" id="meta-theme">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:type" content="book">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BEC ⁸⁷Rb">
+<link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/app.css?v={{BUILD}}">
+<script>
+  // Apply saved reading settings before first paint (no flash).
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem('becbook:settings') || '{}');
+      var d = document.documentElement;
+      if (s.theme) d.setAttribute('data-theme', s.theme);
+      if (s.size) d.style.setProperty('--fs', s.size + 'px');
+      if (s.face) d.setAttribute('data-face', s.face);
+      if (s.lh) d.setAttribute('data-lh', s.lh);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#book">Skip to the book</a>
+
+<header class="topbar" id="topbar">
+  <button class="icon-btn" id="btn-toc" type="button" aria-label="Table of contents" aria-controls="toc" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+  </button>
+  <a class="topbar-title" href="#top" id="topbar-title"><span>{{MAIN_TITLE}}</span></a>
+  <button class="icon-btn" id="btn-search" type="button" aria-label="Search the book" aria-controls="search" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+  </button>
+  <button class="icon-btn" id="btn-settings" type="button" aria-label="Reading settings" aria-controls="settings" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="aa"><text x="2" y="18" font-size="15" font-family="Georgia,serif">A</text><text x="12.5" y="18" font-size="10.5" font-family="Georgia,serif">a</text></svg>
+  </button>
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+</header>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<nav class="drawer" id="toc" aria-label="Table of contents" hidden>
+  <div class="drawer-head">
+    <p class="drawer-title">Contents</p>
+    <button class="icon-btn" type="button" data-close aria-label="Close contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="drawer-scroll">
+    <a class="toc-cover" href="#top">Cover &amp; chapter overview</a>
+    <ol class="toc-list" id="toc-list">
+{{TOC}}
+    </ol>
+    <p class="toc-legend"><span class="toc-bar"><i style="width:60%"></i></span> your reading progress, saved on this device</p>
+  </div>
+</nav>
+
+<section class="sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="settings-h">Reading settings</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <fieldset class="set-group">
+    <legend>Theme</legend>
+    <div class="seg" role="radiogroup" aria-label="Theme">
+      <button type="button" role="radio" data-theme-set="auto">Auto</button>
+      <button type="button" role="radio" data-theme-set="light"><i class="sw sw-light"></i>Light</button>
+      <button type="button" role="radio" data-theme-set="sepia"><i class="sw sw-sepia"></i>Sepia</button>
+      <button type="button" role="radio" data-theme-set="dark"><i class="sw sw-dark"></i>Dark</button>
+    </div>
+  </fieldset>
+  <fieldset class="set-group">
+    <legend>Text size</legend>
+    <div class="size-row">
+      <button type="button" class="size-btn" id="size-down" aria-label="Smaller text">A−</button>
+      <output id="size-val" aria-live="polite">18 px</output>
+      <button type="button" class="size-btn big" id="size-up" aria-label="Larger text">A+</button>
+    </div>
+  </fieldset>
+  <fieldset class="set-group">
+    <legend>Typeface</legend>
+    <div class="seg" role="radiogroup" aria-label="Typeface">
+      <button type="button" role="radio" data-face-set="serif" class="f-serif">Serif</button>
+      <button type="button" role="radio" data-face-set="sans" class="f-sans">Sans</button>
+    </div>
+  </fieldset>
+  <fieldset class="set-group">
+    <legend>Line spacing</legend>
+    <div class="seg" role="radiogroup" aria-label="Line spacing">
+      <button type="button" role="radio" data-lh-set="compact">Compact</button>
+      <button type="button" role="radio" data-lh-set="normal">Normal</button>
+      <button type="button" role="radio" data-lh-set="relaxed">Relaxed</button>
+    </div>
+  </fieldset>
+  <div class="set-foot">
+    <button type="button" class="link-btn" id="reset-progress">Clear my reading progress</button>
+  </div>
+</section>
+
+<section class="search" id="search" role="dialog" aria-modal="true" aria-label="Search the book" hidden>
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="search-input" type="search" placeholder="Search: vortex, healing length, Landau…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="search-status">
+    <button type="button" class="text-btn" data-close>Cancel</button>
+  </div>
+  <p class="search-status" id="search-status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results"></ol>
+</section>
+
+<dialog class="lightbox" id="lightbox" aria-label="Figure">
+  <div class="lb-bar">
+    <span id="lb-cap"></span>
+    <button type="button" class="icon-btn" id="lb-close" aria-label="Close figure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="lb-scroll" id="lb-scroll"><img id="lb-img" alt=""></div>
+  <p class="lb-hint">Pinch or double-tap to zoom · rotate your phone for a larger view</p>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toast-text"></span>
+  <button type="button" class="toast-act" id="toast-act"></button>
+  <button type="button" class="toast-x" id="toast-x" aria-label="Dismiss">×</button>
+</div>
+
+<button class="backpill" id="backpill" type="button" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg>
+  <span>Back to where you were</span>
+</button>
+
+<main id="book" tabindex="-1">
+  <section class="cover" id="top" aria-labelledby="cover-h">
+    <div class="cover-art" aria-hidden="true">
+      <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="g-th" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path class="ca-thermal" d="M20 200 C 110 200, 140 120, 200 120 C 260 120, 290 200, 380 200 Z"/>
+        <path class="ca-peak" d="M20 200 C 110 200, 150 160, 176 150 C 186 146, 190 40, 200 36 C 210 40, 214 146, 224 150 C 250 160, 290 200, 380 200"/>
+        <line x1="20" y1="200" x2="380" y2="200" class="ca-axis"/>
+      </svg>
+    </div>
+    <p class="cover-kicker">A narrative guide</p>
+    <h1 id="cover-h">{{MAIN_TITLE}}</h1>
+    <p class="cover-sub">{{SUB_TITLE}}</p>
+    <p class="cover-by">{{AUTHOR}} · {{DATE}}</p>
+    <p class="cover-stats">{{N_CH}} chapters · about {{TOTAL_MIN}} minutes of reading · works offline</p>
+    <div class="cover-cta">
+      <a class="btn primary" href="#preface" id="cta-start">Start reading</a>
+      <a class="btn" href="#" id="cta-resume" hidden>Continue</a>
+    </div>
+    <h2 class="cards-h">Chapters</h2>
+    <ol class="cards">
+{{CARDS}}
+    </ol>
+    <p class="cover-tip">Tip: tap <strong>☰</strong> any time for the contents, or <strong>Aa</strong> for text size and night mode. Blue section and chapter numbers in the text are links.</p>
+  </section>
+
+{{CHAPTERS}}
+
+  <footer class="colophon">
+    <p>{{TITLE}}</p>
+    <p>{{AUTHOR}} · {{DATE}}. SI units throughout; magnetic fields reported in gauss.</p>
+    <p><a href="#top">Back to the cover</a></p>
+  </footer>
+</main>
+
+<script src="assets/calc.js?v={{BUILD}}"></script>
+<script src="assets/app.js?v={{BUILD}}"></script>
+</body>
+</html>
