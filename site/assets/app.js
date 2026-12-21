@@ -46,9 +46,18 @@
   $('#size-down').addEventListener('click', function () { var i = SIZES.indexOf(settings.size || 18); changeSetting('size', SIZES[Math.max(0, (i < 0 ? 3 : i) - 1)]); });
   $('#size-up').addEventListener('click', function () { var i = SIZES.indexOf(settings.size || 18); changeSetting('size', SIZES[Math.min(SIZES.length - 1, (i < 0 ? 3 : i) + 1)]); });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeColor);
-  $('#reset-progress').addEventListener('click', function () {
-    if (!confirm('Clear your reading progress and saved place on this device?')) return;
+  // two-tap confirmation (no browser confirm(), which embedded viewers may block)
+  var resetBtn = $('#reset-progress'), resetArmed = null;
+  resetBtn.addEventListener('click', function () {
+    if (!resetArmed) {
+      resetBtn.textContent = 'Tap again to clear progress and your saved place';
+      resetArmed = setTimeout(function () { resetArmed = null; resetBtn.textContent = 'Clear my reading progress'; }, 4000);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = null;
     progress = {}; save('progress', progress); save('resume', null); paintProgress(); updateResumeButton();
+    resetBtn.textContent = 'Progress cleared';
+    setTimeout(function () { resetBtn.textContent = 'Clear my reading progress'; }, 2500);
   });
   applySettings();
 

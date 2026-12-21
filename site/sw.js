@@ -1,10 +1,10 @@
 // Offline support: pre-cache the whole book, serve cache-first, refresh in the background.
-const CACHE = 'becbook-mxxj66cx';
+const CACHE = 'becbook-mxxj7eu3';
 const FILES = [
  "./",
- "assets/app.css?v=mxxj66cx",
- "assets/app.js?v=mxxj66cx",
- "assets/calc.js?v=mxxj66cx",
+ "assets/app.css?v=mxxj7eu3",
+ "assets/app.js?v=mxxj7eu3",
+ "assets/calc.js?v=mxxj7eu3",
  "assets/fonts/source-serif-4-greek-wght-italic.woff2",
  "assets/fonts/source-serif-4-greek-wght-normal.woff2",
  "assets/fonts/source-serif-4-latin-ext-wght-italic.woff2",
